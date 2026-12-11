@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2027曼谷交洽会销售产品库</title>
+    <link rel="stylesheet" href="styles.css?v=20260708-booth-layout" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <p class="eyebrow">Sales Product Library</p>
+        <h1 id="pageTitle">2027曼谷交洽会销售产品库</h1>
+        <div class="event-meta" aria-label="会议信息">
+          <span id="eventDate">2027年4月20日-23日</span>
+          <span id="eventLocation">泰国 · 曼谷</span>
+          <span id="eventAttendees">4000+</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="langToggle" class="ghost-button" type="button">EN</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="control-panel" aria-label="产品检索">
+        <div class="search-card">
+          <label for="searchInput">全局搜索</label>
+          <div class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="搜索产品名称、类型、权益、卖点、价格"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="filter-block">
+          <div class="block-title">
+            <span>分类筛选</span>
+            <button id="clearFilters" class="link-button" type="button">清空</button>
+          </div>
+          <div id="categoryFilters" class="filters"></div>
+        </div>
+
+        <div class="quick-stats">
+          <div>
+            <b id="totalCount">0</b>
+            <span>产品总数</span>
+          </div>
+          <div>
+            <b id="photoCount">0</b>
+            <span>带图片</span>
+          </div>
+          <div>
+            <b id="draftCount">0</b>
+            <span>待完善</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="content">
+        <div class="content-head">
+          <div>
+            <p id="resultHint" class="result-hint">正在加载产品</p>
+            <h2>产品卡片</h2>
+          </div>
+          <select id="sortSelect" aria-label="排序">
+            <option value="default">默认排序</option>
+            <option value="priceDesc">国内价格从高到低</option>
+            <option value="priceAsc">国内价格从低到高</option>
+          </select>
+        </div>
+        <div id="productGrid" class="product-grid"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <b>没有找到匹配产品</b>
+          <span>换一个关键词，或清空分类筛选后再试。</span>
+        </div>
+      </section>
+    </main>
+
+    <aside id="detailDrawer" class="drawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-close></div>
+      <article class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <button class="drawer-close" type="button" data-close aria-label="关闭详情">×</button>
+        <div id="detailContent"></div>
+      </article>
+    </aside>
+
+    <aside id="adminDrawer" class="drawer admin-drawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-admin-close></div>
+      <article class="drawer-panel admin-panel" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+        <button class="drawer-close" type="button" data-admin-close aria-label="关闭后台">×</button>
+        <div class="admin-shell">
+          <header class="admin-head">
+            <div>
+              <p class="eyebrow">Private Admin</p>
+              <h2 id="adminTitle">产品库管理后台</h2>
+            </div>
+            <div class="admin-actions">
+              <label class="upload-button" for="fileInput">导入 Excel</label>
+              <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" />
+              <button id="addProduct" class="ghost-button" type="button">新增产品</button>
+              <button id="saveAdmin" class="upload-button" type="button">保存修改</button>
+            </div>
+          </header>
+          <div class="admin-workspace">
+            <aside class="admin-list">
+              <input id="adminSearch" type="search" placeholder="搜索要编辑的产品" autocomplete="off" />
+              <div id="adminProductList"></div>
+            </aside>
+            <section class="admin-editor">
+              <div class="admin-grid">
+                <label>产品名称<input id="editName" type="text" /></label>
+                <label>产品名称 EN<input id="editNameEN" type="text" /></label>
+                <label>产品分类
+                  <select id="editCategory">
+                    <option>展位类</option>
+                    <option>赞助类</option>
+                    <option>冠名类</option>
+                    <option>广告类</option>
+                    <option>活动类</option>
+                    <option>门票/参会类</option>
+                    <option>定制类</option>
+                  </select>
+                </label>
+                <label>产品分类 EN<input id="editCategoryEN" type="text" /></label>
+                <label>产品类型<input id="editType" type="text" /></label>
+                <label>产品类型 EN<input id="editTypeEN" type="text" /></label>
+                <label>国内价格<input id="editPriceCN" type="text" /></label>
+                <label>海外价格<input id="editPriceUSD" type="text" /></label>
+                <label>视频链接<input id="editVideo" type="text" /></label>
+                <label class="admin-toggle"><input id="editHidden" type="checkbox" /> 前台隐藏</label>
+              </div>
+              <label class="wide-field">产品权益 CN<textarea id="editBenefitsCN" rows="5"></textarea></label>
+              <label class="wide-field">产品权益 EN<textarea id="editBenefitsEN" rows="5"></textarea></label>
+              <label id="sellingPointsField" class="wide-field">核心卖点 CN<textarea id="editSellingPoints" rows="5"></textarea></label>
+              <label id="sellingPointsENField" class="wide-field">核心卖点 EN<textarea id="editSellingPointsEN" rows="5"></textarea></label>
+              <label id="boothConfigField" class="wide-field" hidden>展位配置 CN<textarea id="editBoothConfig" rows="3"></textarea></label>
+              <label id="boothConfigENField" class="wide-field" hidden>展位配置 EN<textarea id="editBoothConfigEN" rows="3"></textarea></label>
+              <label class="wide-field" hidden>适合客户<textarea id="editSuitableCustomers" rows="3"></textarea></label>
+              <label class="wide-field" hidden>宣传资料<textarea id="editMaterials" rows="3"></textarea></label>
+              <label class="wide-field">注意事项<textarea id="editNotes" rows="3"></textarea></label>
+
+              <div class="admin-section-editor">
+                <div class="admin-section-title">
+                  <h3>自定义详情板块</h3>
+                  <button id="addSection" class="ghost-button" type="button">新增板块</button>
+                </div>
+                <div id="customSections"></div>
+              </div>
+
+              <div class="admin-section-editor">
+                <div class="admin-section-title">
+                  <h3>产品视频</h3>
+                  <label class="upload-button mini-upload" for="videoUpload">上传视频</label>
+                  <input id="videoUpload" type="file" accept="video/*" />
+                </div>
+                <p class="admin-help">如果视频上传后只有声音没有画面，请先用 scripts/convert-videos.ps1 转成 -web.mp4 后再上传。</p>
+                <div id="videoEditor" class="video-editor"></div>
+              </div>
+
+              <div class="admin-section-editor">
+                <div class="admin-section-title">
+                  <h3>产品图片</h3>
+                  <label class="upload-button mini-upload" for="imageUpload">上传图片</label>
+                  <input id="imageUpload" type="file" accept="image/*" multiple />
+                </div>
+                <div id="imageEditor" class="image-editor"></div>
+              </div>
+
+              <div id="effectImageSection" class="admin-section-editor">
+                <div class="admin-section-title">
+                  <h3>展位效果图</h3>
+                  <label class="upload-button mini-upload" for="effectImageUpload">上传效果图</label>
+                  <input id="effectImageUpload" type="file" accept="image/*" multiple />
+                </div>
+                <p class="admin-help">展位产品会在前台“现场图片”中单独展示效果图；非展位产品可不填。</p>
+                <div id="effectImageEditor" class="image-editor"></div>
+              </div>
+
+              <div class="danger-zone">
+                <button id="deleteProduct" class="danger-button" type="button">删除当前产品</button>
+              <button id="resetLocalData" class="link-button" type="button">重新加载云端数据</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </article>
+    </aside>
+
+    <div id="imagePreview" class="image-preview" hidden>
+      <button class="preview-close" type="button" data-preview-close aria-label="关闭图片预览">×</button>
+      <button class="preview-nav preview-prev" type="button" data-preview-prev aria-label="上一张">‹</button>
+      <img alt="现场图片预览" />
+      <button class="preview-nav preview-next" type="button" data-preview-next aria-label="下一张">›</button>
+      <div id="imagePreviewCounter" class="preview-counter"></div>
+    </div>
+
+    <div id="videoPreview" class="video-preview" hidden>
+      <button type="button" aria-label="关闭视频预览">×</button>
+      <video controls playsinline></video>
+      <p id="videoPreviewHint"></p>
+    </div>
+
+    <div id="adminLogin" class="admin-login" hidden>
+      <div class="admin-login-card">
+        <h2>管理后台</h2>
+        <p>请输入管理密码后进入编辑模式。</p>
+        <input id="adminPasswordInput" type="password" placeholder="管理密码" autocomplete="current-password" />
+        <div class="admin-login-actions">
+          <button id="cancelAdminLogin" class="ghost-button" type="button">取消</button>
+          <button id="confirmAdminLogin" class="upload-button" type="button">进入后台</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="event-info.js"></script>
+  <script src="app.js?v=github-pages-static-v1"></script>
+  </body>
+</html>
