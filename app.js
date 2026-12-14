@@ -296,7 +296,7 @@
     const image = product.images[0];
     const benefit = firstUseful(currentLang === "zh" ? product.benefitsCN : product.benefitsEN, t("暂无权益摘要", "No benefit summary yet"));
     const selling = firstUseful(getCoreSellingPoints(product), t("适合现场品牌曝光与商务转化。", "Built for on-site exposure and lead conversion."));
-    const showSellingPoints = product.category !== "展位类";
+    const showSellingPoints = product.category !== "展位类" && !product.hideSellingPoints;
     return `
       <article class="product-card">
         <div class="card-media">
@@ -373,7 +373,7 @@
 
   function renderDetail(product) {
     const modules = productSpecificModules(product);
-    const showSellingPoints = product.category !== "展位类";
+    const showSellingPoints = product.category !== "展位类" && !product.hideSellingPoints;
     return `
       <header class="detail-hero">
         <div class="hero-tags">
@@ -1568,10 +1568,12 @@
     const benefitsCN = product.benefitsCN || "";
     const benefitsEN = product.benefitsEN || "";
     const rawSellingPoints = String(product.sellingPoints || "").trim();
-    const sellingPoints = rawSellingPoints && rawSellingPoints !== "-" ? rawSellingPoints : deriveCoreSellingPointsCN({ ...product, category, suitableCustomers, benefitsCN });
+    const hideSellingPoints = Boolean(product.hideSellingPoints);
+    const sellingPoints = hideSellingPoints ? "" : rawSellingPoints && rawSellingPoints !== "-" ? rawSellingPoints : deriveCoreSellingPointsCN({ ...product, category, suitableCustomers, benefitsCN });
     const rawSellingPointsEN = String(product.sellingPointsEN || "").trim();
-    const sellingPointsEN =
-      rawSellingPointsEN && rawSellingPointsEN !== "-"
+    const sellingPointsEN = hideSellingPoints
+      ? ""
+      : rawSellingPointsEN && rawSellingPointsEN !== "-"
         ? rawSellingPointsEN
         : deriveCoreSellingPointsEN({ ...product, category, suitableCustomers, benefitsCN, benefitsEN });
     const boothConfig =
@@ -1593,6 +1595,7 @@
       priceCN: product.priceCN || "",
       priceUSD: product.priceUSD || "",
       hidden: Boolean(product.hidden),
+      hideSellingPoints: Boolean(product.hideSellingPoints),
       benefitsCN,
       benefitsEN,
       sellingPoints,
